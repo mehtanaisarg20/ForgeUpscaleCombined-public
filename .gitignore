@@ -1,0 +1,17 @@
+**/.gradle/
+**/.kotlin/
+**/build/
+**/__pycache__/
+**/venv/
+**/local.properties
+**/*.keystore
+**/*.jks
+mobile/gradle/wrapper/gradle-wrapper.jar
+bridge/inputs/
+bridge/outputs/
+bridge/logs/
+bridge/tmp/
+bridge/private-face-scans/
+bridge/jobs.json
+bridge/*.db
+bridge/*.sqlite*
