@@ -10,11 +10,14 @@ from pathlib import Path
 
 import cv2
 
-FACEFORGE_ROOT = Path("G:/FaceForge_PerformanceLab")
+from runtime_paths import require_faceforge_root
+
+FACEFORGE_ROOT = require_faceforge_root()
 os.chdir(FACEFORGE_ROOT)
 sys.path.insert(0, str(FACEFORGE_ROOT))
 
 os.environ["PYTHONNOUSERSITE"] = "1"
+os.environ["FACEFORGE_BASE"] = str(FACEFORGE_ROOT)
 os.environ["INSIGHTFACE_ROOT"] = str(FACEFORGE_ROOT / "models" / "insightface")
 os.environ["HF_HOME"] = str(FACEFORGE_ROOT / ".cache" / "huggingface")
 os.environ["HUGGINGFACE_HUB_CACHE"] = str(FACEFORGE_ROOT / ".cache" / "huggingface")

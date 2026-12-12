@@ -1,41 +1,44 @@
 @echo off
 setlocal
-set APP_ROOT=G:\FaceForgeBridge
-set PYTHON=G:\Python310\python.exe
-set VENV=%APP_ROOT%\venv
+for %%I in ("%~dp0.") do set "APP_ROOT=%%~fI"
+set "VENV=%APP_ROOT%\venv"
+set "FACEFORGE_PYTHON="
+if not defined FACEFORGE_ROOT for %%I in ("%APP_ROOT%\..\..\..") do set "CANDIDATE_ROOT=%%~fI"
+if not defined FACEFORGE_ROOT if exist "%CANDIDATE_ROOT%\app.py" set "FACEFORGE_ROOT=%CANDIDATE_ROOT%"
+if defined FACEFORGE_ROOT if exist "%FACEFORGE_ROOT%\venv\Scripts\python.exe" set "FACEFORGE_PYTHON=%FACEFORGE_ROOT%\venv\Scripts\python.exe"
 
 echo FaceForgeBridge Setup
 echo ======================
 
-if not exist "%PYTHON%" (
-    powershell -NoProfile -Command "Write-Host '[FAIL] Python not found at %PYTHON%' -ForegroundColor Red"
-    pause & exit /b 1
+if defined FACEFORGE_PYTHON (
+    echo [OK] Reusing FaceForge Python environment: %FACEFORGE_PYTHON%
+    set "BRIDGE_PYTHON=%FACEFORGE_PYTHON%"
+    goto install_dependencies
 )
 
-if exist "%VENV%\Scripts\activate.bat" (
-    echo [OK] venv already exists, skipping creation
-) else (
-    echo Creating venv...
-    "%PYTHON%" -m venv "%VENV%"
+if not exist "%VENV%\Scripts\python.exe" (
+    py -3.10 -m venv "%VENV%"
     if errorlevel 1 (
-        powershell -NoProfile -Command "Write-Host '[FAIL] Could not create venv' -ForegroundColor Red"
-        pause & exit /b 1
+        echo [FAIL] Python 3.10 x64 is required when no FaceForge environment is available.
+        if /I not "%~1"=="/nopause" pause
+        exit /b 1
     )
 )
+set "BRIDGE_PYTHON=%VENV%\Scripts\python.exe"
 
-call "%VENV%\Scripts\activate.bat"
+:install_dependencies
+if not exist "%APP_ROOT%\tmp" mkdir "%APP_ROOT%\tmp"
+set "TEMP=%APP_ROOT%\tmp"
+set "TMP=%APP_ROOT%\tmp"
 
-if not exist "%APP_ROOT%\requirements.txt" (
-    echo. > "%APP_ROOT%\requirements.txt"
-)
-
-echo Installing dependencies...
-pip install -r "%APP_ROOT%\requirements.txt" --quiet
+echo Checking bridge dependencies...
+"%BRIDGE_PYTHON%" -m pip install -r "%APP_ROOT%\requirements.txt" --quiet
 if errorlevel 1 (
-    powershell -NoProfile -Command "Write-Host '[FAIL] Dependency installation failed' -ForegroundColor Red"
-    pause & exit /b 1
+    echo [FAIL] Bridge dependency installation failed.
+    if /I not "%~1"=="/nopause" pause
+    exit /b 1
 )
 
-powershell -NoProfile -Command "Write-Host '[SUCCESS] Setup complete.' -ForegroundColor Green"
-pause
+echo [SUCCESS] Bridge setup complete.
+if /I not "%~1"=="/nopause" pause
 exit /b 0

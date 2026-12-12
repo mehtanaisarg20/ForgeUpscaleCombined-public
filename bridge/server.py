@@ -14,21 +14,24 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-APP_ROOT = Path("G:/FaceForgeBridge")
+from runtime_paths import BRIDGE_ROOT, FACEFORGE_PYTHON, FACEFORGE_ROOT, UPSCALE_PYTHON, UPSCALE_ROOT
+
+APP_ROOT = BRIDGE_ROOT
+FACEFORGE_MODELS_ROOT = Path(
+    os.environ.get("FACEFORGE_MODELS_DIR", str(FACEFORGE_ROOT / "models"))
+).expanduser().resolve()
 INPUT_DIR = APP_ROOT / "inputs"
 OUTPUT_DIR = APP_ROOT / "outputs"
 LOG_DIR = APP_ROOT / "logs"
 TMP_DIR = APP_ROOT / "tmp"
 PRIVATE_SCAN_DIR = APP_ROOT / "private-face-scans"
 JOBS_FILE = APP_ROOT / "jobs.json"
-FACEFORGE_ROOT = Path("G:/FaceForge_PerformanceLab")
-LEGACY_FACE_MODELS_DIR = Path("G:/FaceForge/models/reactor/faces")
-UPSCALE_ROOT = Path("G:/softwares/Codex StyleGan/aiupscaler-next-experiment")
+LEGACY_FACE_MODELS_DIR = Path(
+    os.environ.get("FACEFORGE_LEGACY_MODELS_DIR", str(FACEFORGE_MODELS_ROOT / "reactor" / "faces"))
+).expanduser().resolve()
 FACEFORGE_INPUT_DIR = FACEFORGE_ROOT / "inputs"
 FACEFORGE_TEMP_DIR = FACEFORGE_ROOT / "temp"
 UPSCALE_TEMP_DIR = UPSCALE_ROOT / ".tmp"
-FACEFORGE_PYTHON = FACEFORGE_ROOT / "venv/Scripts/python.exe"
-UPSCALE_PYTHON = UPSCALE_ROOT / "venv/Scripts/python.exe"
 WORKER_SIMSWAP = APP_ROOT / "worker_simswap.py"
 WORKER_FACEFORGE = APP_ROOT / "worker_faceforge.py"
 WORKER_VIDEO_FACEFORGE = APP_ROOT / "worker_video_faceforge.py"
@@ -330,7 +333,9 @@ def cancel_job(job_id: str) -> dict:
 
 
 def sync_face_models() -> list[str]:
-    destination_dir = FACEFORGE_ROOT / "models/reactor/faces"
+    if not (FACEFORGE_ROOT / "app.py").is_file():
+        return []
+    destination_dir = FACEFORGE_MODELS_ROOT / "reactor/faces"
     destination_dir.mkdir(parents=True, exist_ok=True)
     if LEGACY_FACE_MODELS_DIR.exists():
         for source in LEGACY_FACE_MODELS_DIR.glob("*.safetensors"):
@@ -349,8 +354,8 @@ def status_payload() -> dict:
     faceforge_required = [
         FACEFORGE_ROOT / "app.py",
         FACEFORGE_ROOT / "core/face_swapper.py",
-        FACEFORGE_ROOT / "models/inswapper_128.onnx",
-        FACEFORGE_ROOT / "models/insightface/models/buffalo_l/det_10g.onnx",
+        FACEFORGE_MODELS_ROOT / "insightface/inswapper_128.onnx",
+        FACEFORGE_MODELS_ROOT / "insightface/models/buffalo_l/det_10g.onnx",
     ]
     face_models = sync_face_models()
     upscale_required = [
@@ -358,7 +363,9 @@ def status_payload() -> dict:
         UPSCALE_ROOT / "models/RealESRGAN_x2plus.pth",
         UPSCALE_ROOT / "models/RealESRGAN_x4plus.pth",
     ]
-    occluder_model = Path("G:/Deep-Live-Cam/models/xseg.onnx")
+    occluder_model = Path(
+        os.environ.get("FACEFORGE_XSEG_MODEL", str(FACEFORGE_MODELS_ROOT / "xseg.onnx"))
+    ).expanduser().resolve()
     return {
         "helper": "running",
         "host": HOST,
@@ -369,7 +376,7 @@ def status_payload() -> dict:
         "upscalePythonExists": UPSCALE_PYTHON.exists(),
         "faceForgeRoot": str(FACEFORGE_ROOT),
         "upscaleRoot": str(UPSCALE_ROOT),
-        "pipelineVersion": "PerformanceLab + AI Upscaler Next",
+        "pipelineVersion": "FaceForge Fast + optional AI Upscaler",
         "scailFaceScanJobs": True,
         "simswapReady": all(path.exists() for path in faceforge_required),
         "faceForgeReady": all(path.exists() for path in faceforge_required),

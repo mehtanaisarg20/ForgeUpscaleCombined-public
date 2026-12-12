@@ -1,9 +1,15 @@
-# ForgeUpscale mobile and bridge
+# FaceForge Phone Agent and Bridge
 
-Android client and Windows bridge source. FaceForge and AI Upscaler are separate runtime dependencies; models, user files, environments and output are not included.
+Android client and Windows bridge source. The bridge reuses the FaceForge Fast runtime when this repository is included as `components/phone-agent` in FaceForge Fast; it does not install a second copy of the FaceForge dependencies.
 
-The current bridge targets `G:\FaceForge_PerformanceLab` and `G:\softwares\Codex StyleGan\aiupscaler-next-experiment`, including their Python virtual environments and locally installed models. These paths are configured in the bridge server and workers. The bridge listens on port 8777. Run `bridge\install.bat` then `bridge\run.bat` after setting up those external projects. Keep the bridge on a trusted network.
+## Integrated Setup
 
-Build the Android project in `mobile` with JDK 17, Android SDK 36 and Gradle 9.1.0. The Gradle wrapper JAR is not committed; supply a trusted Gradle wrapper JAR for that version or use a locally installed Gradle. The Android debug signing configuration refers to `G:\AndroidUser\.android\debug.keystore`; provide the existing signing key to upgrade an installed app, or configure a different local signing key for a clean installation. Never commit signing keys. Configure the laptop's current IP address in the app.
+In FaceForge Fast, run `install-phone-agent.bat`. The bridge shares the FaceForge Fast Python environment and reads the app root from `FACEFORGE_ROOT` or discovers it from the component location. The bridge listens on port 8777. On the phone, enter the laptop's current Wi-Fi IPv4 address and port 8777; both devices must be on a trusted network.
 
-The FaceForge runtime working tree may differ from any published commit. This repository does not pin or supply either external runtime; compatibility must be verified against the installed versions before production use.
+Build prerequisites for the Android APK are JDK 17 and Android SDK 36. The Gradle wrapper pins Gradle 9.1.0 and its distribution checksum. Build output is `mobile/app/build/outputs/apk/debug/app-debug.apk` and is ignored by Git.
+
+## Optional AI Upscaler
+
+AI Upscaler remains a separate app and is not bundled. Set `FACEFORGE_UPSCALER_ROOT` to its checkout before running the bridge to enable upscale jobs. Without it, FaceForge swap jobs can still use this phone client and bridge; upscale endpoints report that the optional runtime is unavailable.
+
+Models, private face data, signing keys, user files, environments, and generated output are not included. Keep the bridge on a trusted private network; it is not an authenticated public service.

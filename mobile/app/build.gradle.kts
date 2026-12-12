@@ -7,14 +7,6 @@ plugins {
 android {
     namespace = "com.example.faceforgemobile"
     compileSdk = 36
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("G:/AndroidUser/.android/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
     defaultConfig {
         applicationId = "com.example.faceforgemobile"
         minSdk = 26

@@ -7,7 +7,9 @@ import sys
 import traceback
 from pathlib import Path
 
-UPSCALE_ROOT = Path("G:/softwares/Codex StyleGan/aiupscaler-next-experiment")
+from runtime_paths import require_upscaler_root
+
+UPSCALE_ROOT = require_upscaler_root()
 os.chdir(UPSCALE_ROOT)
 sys.path.insert(0, str(UPSCALE_ROOT))
 

@@ -1,23 +1,26 @@
 @echo off
 setlocal
-set APP_ROOT=G:\FaceForgeBridge
-set VENV=%APP_ROOT%\venv
+for %%I in ("%~dp0.") do set "APP_ROOT=%%~fI"
+if not defined FACEFORGE_ROOT for %%I in ("%APP_ROOT%\..\..\..") do set "CANDIDATE_ROOT=%%~fI"
+if not defined FACEFORGE_ROOT if exist "%CANDIDATE_ROOT%\app.py" set "FACEFORGE_ROOT=%CANDIDATE_ROOT%"
+if defined FACEFORGE_ROOT if exist "%FACEFORGE_ROOT%\venv\Scripts\python.exe" set "BRIDGE_PYTHON=%FACEFORGE_ROOT%\venv\Scripts\python.exe"
+if not defined BRIDGE_PYTHON set "BRIDGE_PYTHON=%APP_ROOT%\venv\Scripts\python.exe"
+cd /d "%APP_ROOT%"
 
 echo FaceForgeBridge Update
 echo ======================
 
-if not exist "%VENV%\Scripts\activate.bat" (
-    powershell -NoProfile -Command "Write-Host '[FAIL] venv not found. Run install.bat first.' -ForegroundColor Red"
+if not exist "%BRIDGE_PYTHON%" (
+    echo [FAIL] Python environment not found. Run install.bat first.
     pause & exit /b 1
 )
 
-call "%VENV%\Scripts\activate.bat"
-pip install -r "%APP_ROOT%\requirements.txt" --upgrade --quiet
+"%BRIDGE_PYTHON%" -m pip install -r "%APP_ROOT%\requirements.txt" --quiet
 if errorlevel 1 (
-    powershell -NoProfile -Command "Write-Host '[FAIL] Dependency update failed' -ForegroundColor Red"
+    echo [FAIL] Dependency update failed.
     pause & exit /b 1
 )
 
-powershell -NoProfile -Command "Write-Host '[SUCCESS] Update complete.' -ForegroundColor Green"
+echo [SUCCESS] Update complete.
 pause
 exit /b 0
